@@ -1,6 +1,6 @@
 namespace main
 
-pub fn main() fails { std.sys.IoError, errors.AppError } {
+pub fn main() fails { std.sys.IoError } {
     provide { std.sys.Host } {
         std.sys.Stdio.write_out(std.bytes.of_str("Welcome to OnIt\n"))?
 
@@ -34,16 +34,14 @@ pub fn main() fails { std.sys.IoError, errors.AppError } {
             .None,
             false
         );
-        if task.is_ok() {
-            if task.ok() is .Some(t) {
-                std.sys.Stdio.write_out(std.bytes.of_str("Task created: "))?;
-                std.sys.Stdio.write_out(std.bytes.of_str(t.name))?;
-                std.sys.Stdio.write_out(std.bytes.of_str("\n"))?
-            }
+        if task.ok() is .Some(t) {
+            std.sys.Stdio.write_out(std.bytes.of_str("Task created: "))?;
+            std.sys.Stdio.write_out(std.bytes.of_str(t.name))?;
+            std.sys.Stdio.write_out(std.bytes.of_str("\n"))?
         }
 
         // 4. Stats
-        let stats = stats.calculate_completion_stats(1, 7)
+        let stats = stats.calculate_completion_stats()
         std.sys.Stdio.write_out(std.bytes.of_str("Stats: "))?;
         std.sys.Stdio.write_out(std.bytes.of_str(std.text.join(stats.map(|x| std.text.show(x)), ",")))?;
         std.sys.Stdio.write_out(std.bytes.of_str("\n"))?

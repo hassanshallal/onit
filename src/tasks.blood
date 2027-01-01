@@ -29,12 +29,3 @@ pub fn create_task(
         is_completed: false
     })
 }
-
-/// List tasks with filters.
-pub fn list_tasks(
-    user_id: i64,
-    category_filter: Option<str>,
-    completed_filter: Option<bool>
-) -> Vec<models.Task> {
-    return Vec.new<models.Task>()
-}

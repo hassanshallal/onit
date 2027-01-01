@@ -1,7 +1,7 @@
 namespace auth
 
 /// Register a new user.
-pub fn register(move username: str, password: str, email: str) -> Result<str, errors.AppError> {
+pub fn register(username: str, password: str, email: str) -> Result<str, errors.AppError> {
     if username.is_empty() {
         return .Err(errors.AppError.RegistrationFailed("Username is required"))
     }

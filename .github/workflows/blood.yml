@@ -1,0 +1,182 @@
+name: Blood CI
+
+on:
+  pull_request:
+    branches: ["**"]
+
+permissions:
+  contents: read
+
+env:
+  IMAGE_TAG: blood-env:ci
+  BLOOD_CACHE_DIR: /tmp/blood-cache
+
+jobs:
+  build-image:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and export Blood Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          load: true
+          tags: ${{ env.IMAGE_TAG }}
+          cache-from: type=gha,scope=blood-env
+          cache-to: type=gha,mode=max,scope=blood-env
+
+      - name: Save image artifact for check jobs
+        run: |
+          mkdir -p /tmp/docker-img
+          docker save "${{ env.IMAGE_TAG }}" | gzip > /tmp/docker-img/blood-env.tar.gz
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blood-docker-image
+          path: /tmp/docker-img/blood-env.tar.gz
+          retention-days: 1
+
+  blood-check:
+    needs: build-image
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: blood-docker-image
+          path: /tmp/docker-img
+      - name: Load Blood Docker image
+        run: gunzip -c /tmp/docker-img/blood-env.tar.gz | docker load
+      - name: Restore Blood cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.BLOOD_CACHE_DIR }}
+          key: blood-cache-${{ runner.os }}-${{ github.sha }}
+          restore-keys: |
+            blood-cache-${{ runner.os }}-
+      - name: blood check
+        run: |
+          mkdir -p "${{ env.BLOOD_CACHE_DIR }}"
+          docker run --rm \
+            -v "${{ github.workspace }}:/workspace" \
+            -v "${{ env.BLOOD_CACHE_DIR }}:/root/.cache/blood" \
+            --entrypoint sh \
+            "${{ env.IMAGE_TAG }}" -c '
+              set -eu
+              export PATH="/root/.blood/bin:${PATH}"
+              command -v blood
+              blood --version
+              cd /workspace
+              blood check
+            '
+
+  blood-test:
+    needs: build-image
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: blood-docker-image
+          path: /tmp/docker-img
+      - name: Load Blood Docker image
+        run: gunzip -c /tmp/docker-img/blood-env.tar.gz | docker load
+      - name: Restore Blood cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.BLOOD_CACHE_DIR }}
+          key: blood-cache-${{ runner.os }}-${{ github.sha }}
+          restore-keys: |
+            blood-cache-${{ runner.os }}-
+      - name: blood test
+        run: |
+          mkdir -p "${{ env.BLOOD_CACHE_DIR }}"
+          docker run --rm \
+            -v "${{ github.workspace }}:/workspace" \
+            -v "${{ env.BLOOD_CACHE_DIR }}:/root/.cache/blood" \
+            --entrypoint sh \
+            "${{ env.IMAGE_TAG }}" -c '
+              set -eu
+              export PATH="/root/.blood/bin:${PATH}"
+              cd /workspace
+              blood test
+            '
+
+  blood-run:
+    needs: build-image
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: blood-docker-image
+          path: /tmp/docker-img
+      - name: Load Blood Docker image
+        run: gunzip -c /tmp/docker-img/blood-env.tar.gz | docker load
+      - name: Restore Blood cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.BLOOD_CACHE_DIR }}
+          key: blood-cache-${{ runner.os }}-${{ github.sha }}
+          restore-keys: |
+            blood-cache-${{ runner.os }}-
+      - name: blood run
+        run: |
+          mkdir -p "${{ env.BLOOD_CACHE_DIR }}"
+          docker run --rm \
+            -v "${{ github.workspace }}:/workspace" \
+            -v "${{ env.BLOOD_CACHE_DIR }}:/root/.cache/blood" \
+            --entrypoint sh \
+            "${{ env.IMAGE_TAG }}" -c '
+              set -eu
+              export PATH="/root/.blood/bin:${PATH}"
+              cd /workspace
+              blood run
+            '
+
+  blood-lint:
+    needs: build-image
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: blood-docker-image
+          path: /tmp/docker-img
+      - name: Load Blood Docker image
+        run: gunzip -c /tmp/docker-img/blood-env.tar.gz | docker load
+      - name: Restore Blood cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.BLOOD_CACHE_DIR }}
+          key: blood-cache-${{ runner.os }}-${{ github.sha }}
+          restore-keys: |
+            blood-cache-${{ runner.os }}-
+      - name: blood lint
+        run: |
+          mkdir -p "${{ env.BLOOD_CACHE_DIR }}"
+          docker run --rm \
+            -v "${{ github.workspace }}:/workspace" \
+            -v "${{ env.BLOOD_CACHE_DIR }}:/root/.cache/blood" \
+            --entrypoint sh \
+            "${{ env.IMAGE_TAG }}" -c '
+              set -eu
+              export PATH="/root/.blood/bin:${PATH}"
+              cd /workspace
+              blood lint
+            '
