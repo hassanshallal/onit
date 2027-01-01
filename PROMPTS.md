@@ -16,3 +16,8 @@ cd workspace/onit, read the documentations for the blood programming language in
 
 # Redundancy prompt
 cd workspace/onit, you have a working blood simple app with successful blood check, blood test, and blood run, use the .blood-ref to find documenations as of how to use the blood language, then make sure that every line of code is necessary for the current simple version and if you find redundant lines, just remove them and rerun blood check, blood test, and blood run to make sure no functionality was lost and no error was introduced aa result of the cleaning process
+
+# Test coverage prompt
+cd workspace/onit, always refer to the .blood-ref as current documenations for the current release of the blood programming language.
+
+Make sure you add more tests in the tests.blood file for any functions that are not already tested in that file, use blood test to confirm new tests are passing, no changes to the source code at this point unless it is very necessary, in this case make sure blood check, blood run and blood lint run successfully.

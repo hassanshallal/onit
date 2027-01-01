@@ -29,3 +29,44 @@ test "login invalid" {
     let login_invalid = auth.login("admin", "wrongpassword");
     assert login_invalid.is_err()
 }
+
+test "task creation ok" {
+    let task_ok = tasks.create_task(1, "Test", "Desc", 0, "Work", .None, false);
+    assert task_ok.is_ok()
+}
+
+test "task creation empty name" {
+    let task_fail = tasks.create_task(1, "", "Desc", 0, "Work", .None, false);
+    assert task_fail.is_err()
+}
+
+test "task creation invalid due date" {
+    let task_fail2 = tasks.create_task(1, "Name", "Desc", -1, "Work", .None, false);
+    assert task_fail2.is_err()
+}
+
+test "task creation with location" {
+    let task_loc = tasks.create_task(2, "Name", "Desc", 10, "Cat", .Some("Loc"), true);
+    assert task_loc.is_ok()
+}
+
+test "stats completion" {
+    let stats = stats.calculate_completion_stats();
+    assert stats.len() == 7
+    assert stats[0] == 1
+    assert stats[6] == 7
+}
+
+test "notifications check reminders" {
+    provide { std.sys.Stdio.Capture } {
+        notifications.check_reminders()?;
+        assert true
+    }
+}
+
+test "notifications run daily checks" {
+    provide { std.sys.Stdio.Capture } {
+        notifications.run_daily_checks()?;
+        assert true
+    }
+}
