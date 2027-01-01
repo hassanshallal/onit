@@ -23,6 +23,12 @@ jobs:
       - name: Verify SHA output
         run: |
           echo "Verified Blood SHA-256: ${{ steps.setup-blood.outputs.sha256 }}"
+      - name: Debug blood binary
+        run: |
+          echo "bin_dir=${{ steps.setup-blood.outputs.bin_dir }}"
+          ls -la "${{ steps.setup-blood.outputs.bin_dir }}" || true
+          which blood || true
+          echo "PATH=$PATH"
       - name: blood check
         run: |
           blood check
