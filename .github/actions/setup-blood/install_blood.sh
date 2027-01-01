@@ -40,8 +40,44 @@ test -s "${TMP_DIR}/matched.sha256"
 
 SHA256="$(awk '{print $1}' "${TMP_DIR}/matched.sha256")"
 BIN_DIR="$HOME/.blood/bin"
-mkdir -p "$BIN_DIR"
-tar -xzf "${TMP_DIR}/${ARCHIVE_NAME}" -C "$HOME/.blood"
+EXTRACT_DIR="${TMP_DIR}/extracted"
+mkdir -p "$BIN_DIR" "$EXTRACT_DIR"
+
+case "$ARCHIVE_NAME" in
+  *.tar.gz|*.tgz)
+    tar -xzf "${TMP_DIR}/${ARCHIVE_NAME}" -C "$EXTRACT_DIR"
+    ;;
+  *.tar.xz)
+    tar -xJf "${TMP_DIR}/${ARCHIVE_NAME}" -C "$EXTRACT_DIR"
+    ;;
+  *.tar.zst)
+    tar --zstd -xf "${TMP_DIR}/${ARCHIVE_NAME}" -C "$EXTRACT_DIR"
+    ;;
+  *.zip)
+    if ! command -v unzip >/dev/null 2>&1; then
+      echo "unzip is required to extract ${ARCHIVE_NAME}" >&2
+      exit 1
+    fi
+    unzip -q "${TMP_DIR}/${ARCHIVE_NAME}" -d "$EXTRACT_DIR"
+    ;;
+  *)
+    echo "Unsupported archive format: $ARCHIVE_NAME" >&2
+    exit 1
+    ;;
+esac
+
+BLOOD_BIN="$(find "$EXTRACT_DIR" -type f -name 'blood' -perm -u+x | head -n 1)"
+if [ -z "$BLOOD_BIN" ]; then
+  BLOOD_BIN="$(find "$EXTRACT_DIR" -type f -name 'blood' | head -n 1)"
+fi
+if [ -z "$BLOOD_BIN" ]; then
+  echo "Could not locate blood binary in ${ARCHIVE_NAME}" >&2
+  find "$EXTRACT_DIR" -maxdepth 3 >&2 || true
+  exit 1
+fi
+
+install -m 0755 "$BLOOD_BIN" "${BIN_DIR}/blood"
+test -x "${BIN_DIR}/blood"
 
 echo "$BIN_DIR" >> "$GITHUB_PATH"
 {
