@@ -9,9 +9,6 @@ on:
 permissions:
   contents: read
 
-env:
-  BLOOD_VERSION: "0.0.30"
-
 jobs:
   blood-check:
     runs-on: ubuntu-24.04
@@ -22,7 +19,7 @@ jobs:
       - id: setup-blood
         uses: ./.github/actions/setup-blood
         with:
-          version: ${{ env.BLOOD_VERSION }}
+          version: "0.0.30"
       - name: Verify SHA output
         run: echo "Verified Blood SHA-256: ${{ steps.setup-blood.outputs.sha256 }}"
       - name: blood check
@@ -37,7 +34,7 @@ jobs:
       - id: setup-blood
         uses: ./.github/actions/setup-blood
         with:
-          version: ${{ env.BLOOD_VERSION }}
+          version: "0.0.30"
       - name: blood test
         run: blood test
 
@@ -50,7 +47,7 @@ jobs:
       - id: setup-blood
         uses: ./.github/actions/setup-blood
         with:
-          version: ${{ env.BLOOD_VERSION }}
+          version: "0.0.30"
       - name: blood run
         run: blood run
 
@@ -63,6 +60,6 @@ jobs:
       - id: setup-blood
         uses: ./.github/actions/setup-blood
         with:
-          version: ${{ env.BLOOD_VERSION }}
+          version: "0.0.30"
       - name: blood lint
         run: blood lint
