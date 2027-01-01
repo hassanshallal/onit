@@ -1,9 +1,0 @@
-pub fn export_to_csv(user_id: i64, filename: str) -> Result<str, errors.AppError> needs { std.sys.Stdio, std.sys.Fs } fails { errors.AppError, std.sys.IoError }
-{
-    let s = std.text.join(Vec.new<str>(), "")
-    std.sys.Stdio.write_out(std.bytes.of_str(std.text.join([s.clone(), r"ID,Name,Description,Due Date,Category,Completed\n"], "")))?
-    std.sys.Stdio.write_out(std.bytes.of_str(std.text.join([s.clone(), r"MockTask,1\n"], "")))?
-    
-    std.sys.write_text(filename, s)?
-    .Ok("Export successful")
-}

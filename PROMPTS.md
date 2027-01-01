@@ -13,3 +13,6 @@ Hard rules:
 
 # Trobleshooting prompt
 cd workspace/onit, read the documentations for the blood programming language in .blood-ref folder, then read the README.md to understand what the app is supposed to do, then run blood check, blood test, and blood run and troubleshoot all errors to fix everything.
+
+# Redundancy prompt
+cd workspace/onit, you have a working blood simple app with successful blood check, blood test, and blood run, use the .blood-ref to find documenations as of how to use the blood language, then make sure that every line of code is necessary for the current simple version and if you find redundant lines, just remove them and rerun blood check, blood test, and blood run to make sure no functionality was lost and no error was introduced aa result of the cleaning process

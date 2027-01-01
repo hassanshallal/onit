@@ -1,15 +1,6 @@
 namespace models
 
 @derive(std.Json, Show)
-pub struct User {
-    id: i64,
-    username: str,
-    password_hash: str,
-    email: str,
-    created_at: i64,
-}
-
-@derive(std.Json, Show)
 pub struct Task {
     id: i64,
     user_id: i64,

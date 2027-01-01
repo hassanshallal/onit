@@ -1,0 +1,97 @@
+name: Blood CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["**"]
+
+permissions:
+  contents: read
+
+env:
+  BLOOD_VERSION: "0.0.30" # Match your pinned toolchain version
+  BLOOD_LINUX_X64_SHA256: "634709a5df3dcea0b6922ad6d48c426cfe92987f1457c4a13e678ab4915cf1ab"
+  BLOOD_LINUX_ARM64_SHA256: "db755c912a1de54152ba1cb7bebcc0cf7266356416df4f29e650df3bae96a387"
+
+jobs:
+  blood-check:
+    runs-on: ubuntu-24.04
+    steps: &blood_steps
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install and verify Blood toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$(uname -m)" in
+            x86_64) ARCH="linux-x86_64"; EXPECTED_SHA="$BLOOD_LINUX_X64_SHA256" ;;
+            aarch64|arm64) ARCH="linux-arm64"; EXPECTED_SHA="$BLOOD_LINUX_ARM64_SHA256" ;;
+            *) echo "Unsupported arch: $(uname -m)"; exit 1 ;;
+          esac
+
+          curl -fsSL "https://blood-lang.org/install.sh" -o /tmp/blood-install.sh
+          sh /tmp/blood-install.sh
+
+          export PATH="$HOME/.blood/bin:$PATH"
+          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
+          blood --version
+
+      - name: blood check
+        run: blood check
+
+  blood-test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install and verify Blood toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://blood-lang.org/install.sh" -o /tmp/blood-install.sh
+          sh /tmp/blood-install.sh
+          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.blood/bin:$PATH"
+          blood --version
+      - name: blood test
+        run: blood test
+
+  blood-run:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install and verify Blood toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://blood-lang.org/install.sh" -o /tmp/blood-install.sh
+          sh /tmp/blood-install.sh
+          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.blood/bin:$PATH"
+          blood --version
+      - name: blood run
+        run: blood run
+
+  blood-lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install and verify Blood toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://blood-lang.org/install.sh" -o /tmp/blood-install.sh
+          sh /tmp/blood-install.sh
+          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.blood/bin:$PATH"
+          blood --version
+      - name: blood lint
+        run: blood lint
