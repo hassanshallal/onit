@@ -21,9 +21,11 @@ jobs:
         with:
           version: "0.0.30"
       - name: Verify SHA output
-        run: echo "Verified Blood SHA-256: ${{ steps.setup-blood.outputs.sha256 }}"
+        run: |
+          echo "Verified Blood SHA-256: ${{ steps.setup-blood.outputs.sha256 }}"
       - name: blood check
-        run: blood check
+        run: |
+          blood check
 
   blood-test:
     runs-on: ubuntu-24.04
@@ -36,7 +38,8 @@ jobs:
         with:
           version: "0.0.30"
       - name: blood test
-        run: blood test
+        run: |
+          blood test
 
   blood-run:
     runs-on: ubuntu-24.04
@@ -49,7 +52,8 @@ jobs:
         with:
           version: "0.0.30"
       - name: blood run
-        run: blood run
+        run: |
+          blood run
 
   blood-lint:
     runs-on: ubuntu-24.04
@@ -62,4 +66,5 @@ jobs:
         with:
           version: "0.0.30"
       - name: blood lint
-        run: blood lint
+        run: |
+          blood lint
