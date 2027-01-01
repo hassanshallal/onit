@@ -1,0 +1,33 @@
+name: Setup Blood
+description: Download, verify SHA-256, and install the Blood toolchain
+
+inputs:
+  version:
+    description: Blood version without leading v (e.g. 0.0.30)
+    required: true
+  github-token:
+    description: Token for GitHub Releases API requests
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  sha256:
+    description: Verified SHA-256 checksum for the runner architecture
+    value: ${{ steps.install.outputs.sha256 }}
+  version:
+    description: Installed Blood version
+    value: ${{ steps.install.outputs.version }}
+  bin-dir:
+    description: Directory containing blood
+    value: ${{ steps.install.outputs.bin_dir }}
+
+runs:
+  using: composite
+  steps:
+    - id: install
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        BLOOD_VERSION: ${{ inputs.version }}
+        ACTION_PATH: ${{ github.action_path }}
+      run: bash "$ACTION_PATH/install_blood.sh"
