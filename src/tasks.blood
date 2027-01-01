@@ -1,0 +1,40 @@
+namespace tasks
+
+/// Create a new task.
+pub fn create_task(
+    user_id: i64,
+    move name: str,
+    move description: str,
+    due_date: i64,
+    move category: str,
+    move location: Option<str>,
+    is_repeated: bool
+) -> Result<models.Task, errors.AppError> {
+    if name.is_empty() {
+        return .Err(errors.AppError.TaskCreationFailed("Task name cannot be empty"))
+    }
+    if due_date < 0 {
+        return .Err(errors.AppError.TaskCreationFailed("Invalid due date"))
+    }
+
+    .Ok(models.Task {
+        id: 1,
+        user_id,
+        name,
+        description,
+        due_date,
+        category,
+        location,
+        is_repeated,
+        is_completed: false
+    })
+}
+
+/// List tasks with filters.
+pub fn list_tasks(
+    user_id: i64,
+    category_filter: Option<str>,
+    completed_filter: Option<bool>
+) -> Vec<models.Task> {
+    return Vec.new<models.Task>()
+}

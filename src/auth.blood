@@ -1,0 +1,25 @@
+namespace auth
+
+/// Register a new user.
+pub fn register(move username: str, password: str, email: str) -> Result<str, errors.AppError> {
+    if username.is_empty() {
+        return .Err(errors.AppError.RegistrationFailed("Username is required"))
+    }
+    if password.len() < 8 {
+        return .Err(errors.AppError.RegistrationFailed("Password must be at least 8 characters"))
+    }
+    if !email.contains("@") {
+        return .Err(errors.AppError.RegistrationFailed("Invalid email format"))
+    }
+
+    .Ok("Registration successful")
+}
+
+/// Authenticate a user.
+pub fn login(username: str, password: str) -> Result<str, errors.AppError> {
+    if username == "admin" && password == "password" {
+        .Ok("session_token_admin_123")
+    } else {
+        .Err(errors.AppError.LoginFailed("Invalid credentials"))
+    }
+}

@@ -1,0 +1,54 @@
+namespace main
+
+pub fn main() fails { std.sys.IoError, errors.AppError } {
+    provide { std.sys.Host } {
+        std.sys.Stdio.write_out(std.bytes.of_str("Welcome to OnIt\n"))?
+
+        // 1. Registration
+        let registration = auth.register("alice", "password123", "alice@example.com");
+        std.sys.Stdio.write_out(std.bytes.of_str("Registration: "))?;
+        if registration.ok() is .Some(reg) {
+            std.sys.Stdio.write_out(std.bytes.of_str(reg))?;
+            std.sys.Stdio.write_out(std.bytes.of_str("\n"))?
+        } else {
+            std.sys.Stdio.write_out(std.bytes.of_str("Registration failed\n"))?
+        }
+
+        // 2. Login
+        let login_res = auth.login("admin", "password");
+        if login_res.ok() is .Some(token) {
+            std.sys.Stdio.write_out(std.bytes.of_str("Login successful. Token: "))?;
+            std.sys.Stdio.write_out(std.bytes.of_str(token))?;
+            std.sys.Stdio.write_out(std.bytes.of_str("\n"))?
+        } else {
+            std.sys.Stdio.write_out(std.bytes.of_str("Login failed\n"))?
+        }
+
+        // 3. Create Task
+        let task = tasks.create_task(
+            1,
+            "Finish OnIt",
+            "Done",
+            1735689600,
+            "Work",
+            .None,
+            false
+        );
+        if task.is_ok() {
+            if task.ok() is .Some(t) {
+                std.sys.Stdio.write_out(std.bytes.of_str("Task created: "))?;
+                std.sys.Stdio.write_out(std.bytes.of_str(t.name))?;
+                std.sys.Stdio.write_out(std.bytes.of_str("\n"))?
+            }
+        }
+
+        // 4. Stats
+        let stats = stats.calculate_completion_stats(1, 7)
+        std.sys.Stdio.write_out(std.bytes.of_str("Stats: "))?;
+        std.sys.Stdio.write_out(std.bytes.of_str(std.text.join(stats.map(|x| std.text.show(x)), ",")))?;
+        std.sys.Stdio.write_out(std.bytes.of_str("\n"))?
+
+        // 5. Reminders
+        notifications.run_daily_checks()?
+    }
+}

@@ -1,0 +1,31 @@
+namespace tests
+
+test "registration ok" {
+    let registration = auth.register("alice", "password123", "alice@example.com");
+    assert registration.is_ok()
+}
+
+test "registration empty username" {
+    let registration_empty = auth.register("", "password123", "alice@example.com");
+    assert registration_empty.is_err()
+}
+
+test "registration weak password" {
+    let registration_weak = auth.register("alice", "123", "alice@example.com");
+    assert registration_weak.is_err()
+}
+
+test "registration invalid email" {
+    let registration_invalid = auth.register("alice", "password123", "invalid-email");
+    assert registration_invalid.is_err()
+}
+
+test "login valid" {
+    let login_valid = auth.login("admin", "password");
+    assert login_valid.is_ok()
+}
+
+test "login invalid" {
+    let login_invalid = auth.login("admin", "wrongpassword");
+    assert login_invalid.is_err()
+}

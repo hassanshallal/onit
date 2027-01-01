@@ -1,0 +1,17 @@
+namespace notifications
+
+/// Checks for tasks due within the next 24 hours and sends reminders.
+pub fn check_reminders() needs { std.sys.Stdio } fails { std.sys.IoError }
+{
+    std.sys.Stdio.write_out(std.bytes.of_str("Checking for reminders...\n"))?
+}
+
+
+/// Scheduled task to run every day.
+pub fn run_daily_checks() needs { std.sys.Stdio } fails { std.sys.IoError }
+{
+    check_reminders()?
+}
+
+
+

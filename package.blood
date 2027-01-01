@@ -1,0 +1,4 @@
+Package {
+    name: "onit"
+    entry: "main.main"
+}

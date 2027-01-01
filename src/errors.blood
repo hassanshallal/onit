@@ -1,0 +1,9 @@
+namespace errors
+
+pub enum AppError {
+    RegistrationFailed(str),
+    LoginFailed(str),
+    TaskCreationFailed(str),
+    ExportFailed(str),
+    NoError,
+}

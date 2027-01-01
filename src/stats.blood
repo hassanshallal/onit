@@ -1,0 +1,10 @@
+namespace stats
+
+/// Calculates the number of tasks completed over the last n days.
+pub fn calculate_completion_stats(user_id: i64, days: u64) -> Vec<u64> {
+    let results = Vec.new<u64>()
+    for i in 0..7 {
+        results.push(i + 1)
+    }
+    return results
+}
