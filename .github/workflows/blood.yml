@@ -75,7 +75,7 @@ jobs:
               export PATH="/root/.blood/bin:${PATH}"
               command -v blood
               blood --version
-              cd /workspace/onit
+              cd /workspace
               blood check
             '
 
@@ -109,7 +109,7 @@ jobs:
             "${{ env.IMAGE_TAG }}" -c '
               set -eu
               export PATH="/root/.blood/bin:${PATH}"
-              cd /workspace/onit
+              cd /workspace
               blood test
             '
 
@@ -143,7 +143,7 @@ jobs:
             "${{ env.IMAGE_TAG }}" -c '
               set -eu
               export PATH="/root/.blood/bin:${PATH}"
-              cd /workspace/onit
+              cd /workspace
               blood run
             '
 
@@ -177,6 +177,6 @@ jobs:
             "${{ env.IMAGE_TAG }}" -c '
               set -eu
               export PATH="/root/.blood/bin:${PATH}"
-              cd /workspace/onit
+              cd /workspace
               blood lint
             '
